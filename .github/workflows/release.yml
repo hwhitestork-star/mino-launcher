@@ -71,6 +71,8 @@ jobs:
           & "target/release/mino-sign.exe" manifest --version $version --sha256 $sha --size $exe.Length --url $url --notes-file "RELEASE_NOTES.md" --out "dist/latest.json"
           if ($LASTEXITCODE -ne 0) { throw "mino-sign failed" }
           if (-not (Test-Path "dist/latest.json")) { throw "latest.json was not created" }
+          & "target/release/mino-sign.exe" verify "dist/latest.json"
+          if ($LASTEXITCODE -ne 0) { throw "Manifest signature does not match the public key embedded in Mino.exe" }
           Get-Content "dist/latest.json" -Encoding UTF8
 
       - name: Create GitHub Release

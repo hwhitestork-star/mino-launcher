@@ -8,6 +8,9 @@
 //!                       [--notes-file <path>] [--published-at <iso>] --out latest.json
 //!       Builds a signed `latest.json` manifest. The private key is taken from
 //!       --key-file or from the UPDATE_PRIVATE_KEY environment variable.
+//!
+//!   mino-sign verify <latest.json>
+//!       Verifies a manifest against the public key embedded in the app.
 
 use mino_launcher_lib::updater::{
     generate_update_keypair, sign_with_private_key, signing_payload, UpdateManifest, UPDATE_REPO,
@@ -18,7 +21,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 fn usage() -> ! {
     eprintln!(
-        "Usage:\n  mino-sign generate <out_dir>\n  mino-sign manifest --key-file <path> --version <v> --sha256 <hex> --size <n> [--url <u>] [--notes <text>] [--notes-file <path>] [--published-at <iso>] --out <latest.json>"
+        "Usage:\n  mino-sign generate <out_dir>\n  mino-sign manifest --key-file <path> --version <v> --sha256 <hex> --size <n> [--url <u>] [--notes <text>] [--notes-file <path>] [--published-at <iso>] --out <latest.json>\n  mino-sign verify <latest.json>"
     );
     std::process::exit(2);
 }
@@ -156,11 +159,31 @@ fn cmd_manifest(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_verify(args: &[String]) -> Result<(), String> {
+    let path = args.get(2).ok_or("не указан файл latest.json")?;
+    let raw =
+        fs::read_to_string(path).map_err(|e| format!("Не удалось прочитать {}: {}", path, e))?;
+    let manifest: UpdateManifest =
+        serde_json::from_str(&raw).map_err(|e| format!("Некорректный JSON: {}", e))?;
+    if !manifest.url.starts_with("https://") {
+        return Err("URL обновления должен начинаться с https://".to_string());
+    }
+    if !manifest.verify_signature() {
+        return Err("Подпись не совпадает со встроенным публичным ключом".to_string());
+    }
+    println!(
+        "signature ok: version {} ({} bytes, sha256 {})",
+        manifest.version, manifest.size, manifest.sha256
+    );
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let result = match args.get(1).map(|s| s.as_str()) {
         Some("generate") => cmd_generate(&args),
         Some("manifest") => cmd_manifest(&args),
+        Some("verify") => cmd_verify(&args),
         _ => usage(),
     };
     if let Err(err) = result {
