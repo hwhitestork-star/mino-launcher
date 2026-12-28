@@ -1,0 +1,14 @@
+# Build output
+/target/
+/dist/
+
+# Local logs / artifacts
+*.log
+*.part
+*.bak
+Thumbs.db
+Desktop.ini
+
+# Never commit update signing keys
+update_private_key.txt
+update_public_key.txt

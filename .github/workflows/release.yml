@@ -1,0 +1,84 @@
+name: Release Mino
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Check tag matches Cargo.toml version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ github.ref_name }}"
+          $tagVersion = $tag.TrimStart("v")
+          $line = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          if (-not $line) { throw "Cannot read version from Cargo.toml" }
+          $cargoVersion = $line.Matches[0].Groups[1].Value
+          if ($tagVersion -ne $cargoVersion) {
+            throw "Tag $tag does not match Cargo.toml version $cargoVersion. Bump the version in Cargo.toml, tauri.conf.json and ui/index.html before tagging."
+          }
+          $conf = Get-Content tauri.conf.json -Raw -Encoding UTF8
+          if ($conf -notmatch '"version"\s*:\s*"([^"]+)"') { throw "Cannot read version from tauri.conf.json" }
+          if ($Matches[1] -ne $cargoVersion) {
+            throw "tauri.conf.json version $($Matches[1]) does not match Cargo.toml version $cargoVersion"
+          }
+          Write-Host "Version OK: $cargoVersion"
+
+      - name: Build Mino.exe and signer
+        run: cargo build --release --locked
+
+      - name: Sign manifest and prepare release assets
+        shell: pwsh
+        env:
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart("v")
+          $built = "target/release/mino-launcher.exe"
+          if (-not (Test-Path $built)) { throw "Build output $built not found" }
+          if (-not (Test-Path "RELEASE_NOTES.md")) { throw "RELEASE_NOTES.md not found" }
+          if ([string]::IsNullOrWhiteSpace($env:UPDATE_PRIVATE_KEY)) {
+            throw "GitHub secret UPDATE_PRIVATE_KEY is not set. Add it in Settings -> Secrets and variables -> Actions."
+          }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $built "dist/Mino.exe" -Force
+          $exe = Get-Item "dist/Mino.exe"
+          $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/Mino.exe"
+          Write-Host "Building manifest for $version ($($exe.Length) bytes, sha256 $sha)"
+          & "target/release/mino-sign.exe" manifest --version $version --sha256 $sha --size $exe.Length --url $url --notes-file "RELEASE_NOTES.md" --out "dist/latest.json"
+          if ($LASTEXITCODE -ne 0) { throw "mino-sign failed" }
+          if (-not (Test-Path "dist/latest.json")) { throw "latest.json was not created" }
+          Get-Content "dist/latest.json" -Encoding UTF8
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag "dist/Mino.exe" "dist/latest.json" --title "Mino $tag" --notes-file "RELEASE_NOTES.md" --latest
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

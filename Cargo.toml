@@ -1,0 +1,35 @@
+[package]
+name = "mino-launcher"
+version = "1.2.0"
+description = "Mino Minecraft Launcher"
+authors = ["Hevik"]
+edition = "2021"
+
+[lib]
+name = "mino_launcher_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+tokio = { version = "1", features = ["rt-multi-thread", "fs", "io-util", "process", "time"] }
+futures-util = "0.3"
+rfd = "0.15"
+zip = "2.2"
+ring = "0.17"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Local patch: embeds WebView2Loader.dll into the executable (see vendor/webview2-com-sys/src/loader.rs).
+[patch.crates-io]
+webview2-com-sys = { path = "vendor/webview2-com-sys" }

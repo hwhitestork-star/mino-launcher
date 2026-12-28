@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mino — Minecraft Launcher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Splash Screen -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-inner">
+      <div class="splash-cube">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" fill="url(#splashCubeGrad)" stroke="#E9D5FF" stroke-width="1.5"/>
+          <path d="M20 3L35 11.5L20 20L5 11.5L20 3Z" fill="#C084FC" fill-opacity="0.75"/>
+          <path d="M20 20V37L35 28.5V11.5L20 20Z" fill="#5B21B6" fill-opacity="0.9"/>
+          <defs>
+            <linearGradient id="splashCubeGrad" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A855F7"/>
+              <stop offset="1" stop-color="#4C1D95"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="splash-title">Mi<span>no</span></div>
+      <div class="splash-sub">Minecraft Launcher</div>
+      <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand" data-tauri-drag-region>
+        <div class="brand-logo">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" fill="url(#minoCubeGrad)" stroke="#C4B5FD" stroke-width="1.4"/>
+            <path d="M20 3L35 11.5L20 20L5 11.5L20 3Z" fill="#A855F7" fill-opacity="0.7"/>
+            <path d="M20 20V37L35 28.5V11.5L20 20Z" fill="#5B21B6" fill-opacity="0.85"/>
+            <path d="M13 15.5L20 19.5L27 15.5" stroke="#F5F3FF" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="minoCubeGrad" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#9333EA"/>
+                <stop offset="1" stop-color="#4C1D95"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Mino</span>
+          <span class="brand-sub">Minecraft Launcher</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </span>
+          <span>Главная</span>
+        </button>
+        <button class="nav-item" data-tab="online">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </span>
+          <span>Онлайн</span>
+        </button>
+        <button class="nav-item" data-tab="versions">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+          </span>
+          <span>Версии</span>
+        </button>
+        <button class="nav-item" data-tab="mods">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg>
+          </span>
+          <span>Моды</span>
+        </button>
+        <button class="nav-item" data-tab="modpacks">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg>
+          </span>
+          <span>Модпаки</span>
+        </button>
+        <button class="nav-item" data-tab="resourcepacks">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </span>
+          <span>Ресурс-паки</span>
+        </button>
+        <button class="nav-item" data-tab="shaders">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8L12 3Z"/><path d="M19 15l-.8 2.2L16 18l2.2.8L19 21l.8-2.2L22 18l-2.2-.8L19 15Z"/></svg>
+          </span>
+          <span>Шейдеры</span>
+        </button>
+        <button class="nav-item" data-tab="skins">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 3 6l2 4 3-1.5V21h8V8.5L19 10l2-4-5-3-2 2h-4L8 3Z"/></svg>
+          </span>
+          <span>Скины</span>
+        </button>
+        <button class="nav-item nav-sep" data-tab="profile">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
+          <span>Профиль</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>
+          </span>
+          <span>Настройки</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="discord-card">
+          <div class="discord-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 2v-4.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 11h.01M15 11h.01"/></svg>
+          </div>
+          <p>Присоединяйся к нашему Discord</p>
+          <button class="btn-outline-sm" id="discordBtn">Войти →</button>
+        </div>
+        <div class="app-version" id="appVersionLabel">Mino v1.2.0</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar" data-tauri-drag-region>
+        <div class="topbar-left" data-tauri-drag-region>
+          <span class="status-pill">
+            <span class="dot-online"></span>
+            Онлайн
+          </span>
+          <span class="divider">|</span>
+          <span class="latest-ver">Последняя версия: <strong id="topSelectedVersion">1.21.4</strong></span>
+          <button class="icon-btn" id="refreshBtn" title="Обновить список версий">↻</button>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" id="notifBtn" title="Уведомления">
+            🔔
+            <span class="notif-badge" id="notifBadge">1</span>
+          </button>
+          <button class="user-pill" id="topProfileBtn">
+            <img class="avatar-mini" id="topAvatar" alt="Mino" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z' fill='%239333EA'/><path d='M20 3L35 11.5L20 20L5 11.5L20 3Z' fill='%23A855F7' fill-opacity='0.7'/><path d='M20 20V37L35 28.5V11.5L20 20Z' fill='%235B21B6' fill-opacity='0.85'/></svg>" />
+            <span id="topUsername">Hevik</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div class="win-controls">
+            <button class="win-btn" id="winMin" title="Свернуть">—</button>
+            <button class="win-btn" id="winMax" title="Развернуть">□</button>
+            <button class="win-btn win-close" id="winClose" title="Закрыть">✕</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Self-update banner (shown only when a newer version is available) -->
+      <div class="update-banner" id="updateBanner" hidden>
+        <div class="update-banner-icon">⬆</div>
+        <div class="update-banner-info">
+          <div class="update-banner-title" id="updateBannerTitle">Доступно обновление</div>
+          <div class="update-banner-notes" id="updateBannerNotes"></div>
+          <div class="update-banner-track" id="updateBannerTrack" hidden>
+            <div class="update-banner-fill" id="updateBannerFill"></div>
+          </div>
+        </div>
+        <div class="update-banner-actions">
+          <button class="update-btn-primary" id="updateNowBtn">Обновить</button>
+          <button class="update-btn-ghost" id="updateLaterBtn">Позже</button>
+        </div>
+      </div>
+
+      <!-- Tab Views Container -->
+      <main class="content-scroll">
+        <!-- HOME TAB -->
+        <section class="tab-view active" id="tab-home">
+          <div class="hero-banner">
+            <div class="hero-bg-layer"></div>
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+              <div class="hero-left">
+                <h1 class="hero-title">Mi<span class="accent-grad">no</span></h1>
+                <p class="hero-subtitle">Твой идеальный лаунчер<br>для Minecraft</p>
+                <div class="hero-tagline">Играй. Модифицируй. Исследуй.</div>
+                <div class="hero-bottom">
+                  <div class="hero-actions">
+                    <button class="btn-play" id="playBtn">
+                      <span class="play-triangle">▶</span>
+                      <span id="playBtnText">Играть</span>
+                    </button>
+                    <button class="btn-hero-gear" id="heroSettingsBtn" title="Настройки запуска">⚙</button>
+                  </div>
+                  <div class="hero-stats">
+                    <span class="stat-chip"><span class="stat-ico">⚡</span> FPS Boost: <b class="stat-ok">ON</b></span>
+                    <span class="stat-chip"><span class="stat-ico">💾</span> <span id="heroRamStat">ОЗУ: 4.0 ГБ</span></span>
+                    <span class="stat-chip"><span class="stat-ico">📶</span> Пинг: <b class="stat-ok">24 ms</b></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-card">
+                <div class="profile-card-head">
+                  <img class="avatar-lg" id="heroAvatar" alt="Mino" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z' fill='%239333EA'/><path d='M20 3L35 11.5L20 20L5 11.5L20 3Z' fill='%23A855F7' fill-opacity='0.7'/><path d='M20 20V37L35 28.5V11.5L20 20Z' fill='%235B21B6' fill-opacity='0.85'/></svg>" />
+                  <div class="profile-meta">
+                    <div class="profile-name" id="heroUsername">Hevik</div>
+                    <div class="profile-status"><span class="dot-online"></span> В сети</div>
+                  </div>
+                </div>
+
+                <div class="fav-version-box">
+                  <span class="crown-icon">★</span>
+                  <select class="version-select" id="homeVersionSelect">
+                    <option value="1.21.4">1.21.4</option>
+                    <option value="1.20.1">1.20.1</option>
+                    <option value="1.16.5">1.16.5</option>
+                    <option value="1.12.2">1.12.2</option>
+                    <option value="1.8.9">1.8.9</option>
+                  </select>
+                  <span class="fav-caret">▾</span>
+                </div>
+
+                <button class="btn-edit-profile" id="editProfileBtn">✎ Изменить профиль</button>
+                <div class="profile-card-actions">
+                  <button class="btn-edit-profile" data-goto="profile">📊 Статистика</button>
+                  <button class="btn-edit-profile" data-goto="skins">🎨 Скин</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Feature Cards -->
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="fc-header">
+                <span class="fc-icon purple">📦</span>
+                <h3>Версии</h3>
+                <span class="fc-badge ok">✓ Установлено</span>
+              </div>
+              <p>Все версии Minecraft<br>Установлено: <span id="fcInstalledCount">0</span></p>
+              <button class="btn-card" data-goto="versions">Выбрать →</button>
+            </div>
+
+            <div class="feature-card">
+              <div class="fc-header">
+                <span class="fc-icon violet">🛠️</span>
+                <h3>Моды</h3>
+                <span class="fc-badge">Обновления: 4</span>
+              </div>
+              <p>Установленные моды<br>142 мода активны</p>
+              <button class="btn-card" data-goto="mods">Открыть →</button>
+            </div>
+
+            <div class="feature-card">
+              <div class="fc-header">
+                <span class="fc-icon amber">🖼️</span>
+                <h3>Ресурс-паки</h3>
+              </div>
+              <p>Ресурс-паки<br>Активен: Default 3D</p>
+              <button class="btn-card" data-goto="resourcepacks">Перейти →</button>
+            </div>
+
+            <div class="feature-card">
+              <div class="fc-header">
+                <span class="fc-icon gold">☀️</span>
+                <h3>Шейдеры</h3>
+                <span class="fc-toggle" title="Шейдеры"><span></span></span>
+              </div>
+              <p>Шейдеры и графика<br>Активен: Complementary</p>
+              <button class="btn-card" data-goto="shaders">Настроить →</button>
+            </div>
+          </div>
+
+          <!-- Bottom 3-Column Section -->
+          <div class="bottom-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>⚡ Быстрые действия</h3>
+              </div>
+              <div class="quick-actions">
+                <button class="qa-btn" data-action="forge">
+                  <span class="qa-ico">🔨</span>
+                  <span class="qa-label">Установить Forge</span>
+                  <span class="qa-chip">Установить Forge</span>
+                </button>
+                <button class="qa-btn" data-action="fabric">
+                  <span class="qa-ico">🧵</span>
+                  <span class="qa-label">Установить Fabric</span>
+                  <span class="qa-chip">Установить Fabric</span>
+                </button>
+                <button class="qa-btn" data-action="optifine">
+                  <span class="qa-ico">🟠</span>
+                  <span class="qa-label">Скачать OptiFine</span>
+                  <span class="qa-chip">Скачать OptiFine</span>
+                </button>
+                <button class="qa-btn" data-action="folder">
+                  <span class="qa-ico">📁</span>
+                  <span class="qa-label">Открыть папку .minecraft</span>
+                  <span class="qa-chip">Открыть</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>⭐ Избранные серверы</h3>
+              </div>
+              <div class="panel-sub">Быстрый запуск серверов</div>
+              <div class="server-card">
+                <div class="server-thumb">🌄</div>
+                <div class="server-info">
+                  <div class="server-title">Mino Network · 1.240 онлайн</div>
+                  <div class="server-meta">Survival 1.20 · Играть</div>
+                  <div class="server-progress"><span style="width: 62%;"></span></div>
+                </div>
+                <div class="signal-bars" title="Отличный пинг">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>📰 Новости и обновления</h3>
+                <button class="link-btn" data-goto="versions">События</button>
+              </div>
+              <div class="news-list">
+                <div class="news-item">
+                  <div class="news-thumb nt-1">🧱</div>
+                  <div class="news-body">
+                    <div class="news-title">Обновление 1.21.x</div>
+                    <div class="news-desc">Пришла новая версия Minecraft вместе с новыми возможностями и исправлениями.</div>
+                  </div>
+                </div>
+                <div class="news-item">
+                  <div class="news-thumb nt-2">✨</div>
+                  <div class="news-body">
+                    <div class="news-title">Новые шейдеры недели</div>
+                    <div class="news-desc">Лучшие шейдеры для Minecraft: то, что нельзя пропустить.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERSIONS TAB -->
+        <section class="tab-view" id="tab-versions">
+          <div class="page-header">
+            <div>
+              <h2>📦 Версии Minecraft</h2>
+              <p>Выбери любую официальную версию Minecraft (релизы, снапшоты, старые версии) или установи Forge</p>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+              <div class="filter-pills" id="versionFilters">
+                <button class="pill active" data-filter="all">Все</button>
+                <button class="pill" data-filter="installed">Скачанные</button>
+                <button class="pill" data-filter="release">Релизы</button>
+                <button class="pill" data-filter="snapshot">Снапшоты</button>
+              </div>
+              <button class="btn-card" id="installForgeBtn" title="Установить Forge для выбранной версии">🔨 Установить Forge</button>
+            </div>
+          </div>
+          <div class="search-bar-wrap">
+            <input type="text" class="search-input" id="versionSearch" placeholder="Поиск версии (например, 26.3, 1.21, 1.12.2)..." />
+          </div>
+          <div class="list-grid" id="versionsList"></div>
+        </section>
+
+        <!-- MODS TAB -->
+        <section class="tab-view" id="tab-mods">
+          <div class="page-header">
+            <div>
+              <h2>🧩 Моды</h2>
+              <p>Реальные моды из открытых каталогов и твои локальные .jar файлы</p>
+            </div>
+            <button class="btn-card" id="uploadModBtn">📁 Загрузить свой .jar</button>
+          </div>
+          <div class="search-bar-wrap">
+            <input type="text" class="search-input" id="modsSearch" placeholder="Поиск модов (Sodium, JEI, Create)..." />
+            <select class="text-input version-filter-select" id="modVersionFilter">
+              <option value="">Все версии</option>
+              <option value="1.21.4">1.21.4</option>
+              <option value="1.20.1">1.20.1</option>
+              <option value="1.16.5">1.16.5</option>
+              <option value="1.12.2">1.12.2</option>
+              <option value="1.8.9">1.8.9</option>
+            </select>
+          </div>
+          <div class="filter-pills" id="modSourcePills" style="margin-bottom:12px;">
+            <button class="pill active" data-source="all">Все источники</button>
+            <button class="pill" data-source="modrinth">Один</button>
+            <button class="pill" data-source="curseforge">Другой</button>
+          </div>
+          <div class="local-section" id="localModsWrap"></div>
+          <div class="catalog-grid" id="modsCatalog"></div>
+        </section>
+
+        <!-- MODPACKS TAB -->
+        <section class="tab-view" id="tab-modpacks">
+          <div class="page-header">
+            <div>
+              <h2>📚 Модпаки</h2>
+              <p>Готовые сборки модов и импорт своих .mrpack / .zip</p>
+            </div>
+            <button class="btn-card" id="uploadModpackBtn">📁 Загрузить свой модпак</button>
+          </div>
+          <div class="search-bar-wrap">
+            <input type="text" class="search-input" id="modpacksSearch" placeholder="Поиск модпаков (например, Fabulously Optimized, Cobblemon)..." />
+            <select class="text-input version-filter-select" id="modpacksVersionFilter">
+              <option value="">Все версии</option>
+              <option value="1.21.4">1.21.4</option>
+              <option value="1.20.1">1.20.1</option>
+              <option value="1.16.5">1.16.5</option>
+              <option value="1.12.2">1.12.2</option>
+              <option value="1.8.9">1.8.9</option>
+            </select>
+          </div>
+          <div class="filter-pills" id="modpacksSourcePills" style="margin-bottom:12px;">
+            <button class="pill active" data-source="all">Все источники</button>
+            <button class="pill" data-source="modrinth">Один</button>
+            <button class="pill" data-source="curseforge">Другой</button>
+          </div>
+          <div class="local-section" id="localModpacksWrap"></div>
+          <div class="catalog-grid" id="modpacksCatalog"></div>
+        </section>
+
+        <!-- RESOURCE PACKS TAB -->
+        <section class="tab-view" id="tab-resourcepacks">
+          <div class="page-header">
+            <div>
+              <h2>🎨 Ресурс-паки</h2>
+              <p>Обнови текстуры, звуки и интерфейс игры</p>
+            </div>
+            <button class="btn-card" id="uploadRpBtn">📁 Загрузить свой .zip</button>
+          </div>
+          <div class="search-bar-wrap">
+            <input type="text" class="search-input" id="rpSearch" placeholder="Поиск ресурс-паков..." />
+          </div>
+          <div class="local-section" id="localRpWrap"></div>
+          <div class="catalog-grid" id="rpCatalog"></div>
+        </section>
+
+        <!-- SHADERS TAB -->
+        <section class="tab-view" id="tab-shaders">
+          <div class="page-header">
+            <div>
+              <h2>✨ Шейдеры</h2>
+              <p>Реалистичное освещение, вода и тени</p>
+            </div>
+            <button class="btn-card" id="uploadShaderBtn">📁 Загрузить свой шейдер</button>
+          </div>
+          <div class="search-bar-wrap">
+            <input type="text" class="search-input" id="shadersSearch" placeholder="Поиск шейдеров..." />
+          </div>
+          <div class="local-section" id="localShadersWrap"></div>
+          <div class="catalog-grid" id="shadersCatalog"></div>
+        </section>
+
+        <!-- SKINS TAB -->
+        <section class="tab-view" id="tab-skins">
+          <div class="page-header">
+            <div>
+              <h2>👕 Скины</h2>
+              <p>Каталог скинов с поиском по названию, поиск по нику игрока и загрузка своего PNG. Скин применяется в игре через CustomSkinLoader.</p>
+            </div>
+            <a class="credit-link" id="skinsCreditLink" href="https://mosaicary.com/skins" target="_blank" rel="noopener">Каталог скинов: Mosaicary ↗</a>
+          </div>
+          <div class="skins-layout">
+            <div class="skin-preview-box">
+              <div class="skin-preview-frame">
+                <img id="skinBodyImg" class="skin-body-img" src="https://mc-heads.net/body/Hevik/140" alt="Skin" />
+              </div>
+              <div class="skin-current-name" id="skinCurrentName">Скин: Hevik</div>
+              <div class="skin-status-text" id="skinStatusText">Скин не применён</div>
+              <div style="display:flex; gap:6px; width:100%;">
+                <input type="text" class="search-input" id="skinNickInput" placeholder="Ник игрока (например, Notch)" />
+                <button class="btn-card" id="applySkinNickBtn" style="white-space:nowrap;">Найти</button>
+              </div>
+              <button class="btn-play" id="uploadSkinBtn" style="width:100%;">📁 Загрузить свой PNG</button>
+              <div class="muted-small" style="line-height:1.4; text-align:center;">
+                Скин сохраняется в профиль и подставляется в игру через CustomSkinLoader — нужен Fabric-профиль (для ванильных версий мод не загрузится). У тебя скин будет виден сразу; другие игроки увидят его, если скин установлен на лицензионном аккаунте или у них тоже есть CustomSkinLoader/скин-плагин на сервере.
+              </div>
+            </div>
+            <div class="skins-catalog-col">
+              <div class="skins-toolbar">
+                <input type="text" class="search-input" id="skinCatalogSearch" placeholder="Поиск скинов по названию (knight, anime, cat, hero...)" />
+                <select class="text-input skin-filter-select" id="skinSortSelect" title="Сортировка">
+                  <option value="popular">Популярные</option>
+                  <option value="new">Новые</option>
+                  <option value="downloads">Скачиваемые</option>
+                </select>
+                <select class="text-input skin-filter-select" id="skinArmsSelect" title="Модель рук">
+                  <option value="">Все модели</option>
+                  <option value="classic">Classic (Steve)</option>
+                  <option value="slim">Slim (Alex)</option>
+                </select>
+              </div>
+              <div class="skins-result-info muted-small" id="skinsResultInfo"></div>
+              <div class="local-section" id="localSkinsWrap"></div>
+              <div class="skins-grid" id="skinsPresets"></div>
+              <div class="skins-pager">
+                <button class="btn-card" id="skinsMoreBtn" style="display:none;">Показать ещё</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE TAB -->
+        <section class="tab-view" id="tab-profile">
+          <div class="page-header">
+            <div>
+              <h2>👤 Профиль игрока</h2>
+              <p>Управление аккаунтом и данными входа</p>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div class="form-row">
+              <label>Никнейм в игре</label>
+              <input type="text" class="text-input" id="profileNameInput" value="Hevik" />
+            </div>
+            <div class="form-row">
+              <label>Тип аккаунта</label>
+              <select class="text-input" id="accountTypeSelect">
+                <option value="offline">Локальный (Offline / без лицензии)</option>
+                <option value="microsoft">Microsoft Account (Лицензия)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>UUID аккаунта (синхронизируется с игрой)</label>
+              <input type="text" class="text-input" id="profileUuidInput" placeholder="Автоматически или из Legacy Launcher" readonly />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-play" id="saveProfileTabBtn">Сохранить профиль</button>
+              <button class="btn-outline-sm" id="importLegacyBtn" style="width:auto; padding:0 16px;">📥 Импортировать из Legacy Launcher</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section class="tab-view" id="tab-settings">
+          <div class="page-header">
+            <div>
+              <h2>⚙️ Настройки лаунчера</h2>
+              <p>Память, разрешение окна и параметры движка</p>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div class="form-row">
+              <label>Выделенная оперативная память (RAM): <strong id="ramValueLabel">4096 МБ</strong></label>
+              <input type="range" min="1024" max="16384" step="512" value="4096" id="ramSlider" class="range-input" />
+            </div>
+            <div class="form-row toggle-row">
+              <div>
+                <strong>Полноэкранный режим при запуске</strong>
+                <div class="muted-small">Открывать игру сразу во весь экран</div>
+              </div>
+              <input type="checkbox" id="fullscreenToggle" class="toggle-check" />
+            </div>
+            <div class="form-row toggle-row">
+              <div>
+                <strong>Закрывать лаунчер после запуска игры</strong>
+                <div class="muted-small">Экономит память во время игры</div>
+              </div>
+              <input type="checkbox" id="closeOnLaunchToggle" class="toggle-check" />
+            </div>
+            <div class="form-row">
+              <label>Аргументы запуска (JVM / Engine)</label>
+              <input type="text" class="text-input" id="jvmArgsInput" value="-XX:+UseG1GC" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-play" id="saveSettingsBtn">Сохранить настройки</button>
+              <button class="btn-outline-sm" id="replayTourBtn" style="width:auto; padding:0 16px;">Показать подсказки снова</button>
+            </div>
+          </div>
+
+          <div class="settings-card update-settings-card">
+            <div class="form-row toggle-row">
+              <div>
+                <strong>Обновления лаунчера</strong>
+                <div class="muted-small">Текущая версия: <b id="updateCurrentVersion">—</b> · <span id="updateStatusText">Проверка ещё не выполнялась</span></div>
+              </div>
+              <span class="update-tag idle" id="updateTag">—</span>
+            </div>
+            <div class="form-row toggle-row">
+              <div>
+                <strong>Проверять обновления автоматически</strong>
+                <div class="muted-small">При запуске лаунчер сам проверяет новые версии и предлагает обновиться в один клик — скачивать Mino.exe заново не нужно</div>
+              </div>
+              <input type="checkbox" id="autoUpdateToggle" class="toggle-check" checked />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-outline-sm" id="checkUpdatesBtn" style="width:auto; padding:0 16px;">🔄 Проверить обновления</button>
+              <button class="btn-play" id="installUpdateBtn" style="display:none; width:auto; padding:0 18px;">⬆ Обновить сейчас</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ONLINE TAB -->
+        <section class="tab-view" id="tab-online">
+          <div class="page-header">
+            <div>
+              <h2>🌐 Онлайн с друзьями</h2>
+              <p>Играйте вместе через Radmin VPN: откройте свой мир для сети или запустите локальный сервер в один клик.</p>
+            </div>
+            <span class="online-badge" id="onlineNetBadge">Radmin VPN: проверка…</span>
+          </div>
+
+          <div class="online-grid">
+            <div class="online-card online-net-card">
+              <div class="online-card-head">
+                <span class="online-card-title">Сеть</span>
+                <button class="online-mini-btn" id="onlineRefreshBtn" title="Обновить">↻</button>
+              </div>
+              <div class="online-kv"><span>Radmin VPN IP</span><strong id="onlineRadminIp">—</strong></div>
+              <div class="online-kv"><span>Локальный IP</span><strong id="onlineLocalIp">—</strong></div>
+              <div class="online-kv"><span>Имя компьютера</span><strong id="onlineHostname">—</strong></div>
+              <div class="online-note" id="onlineNetHint">Проверяем сетевые адаптеры…</div>
+              <button class="online-btn online-btn-soft" id="onlineFirewallBtn">🛡 Разрешить Minecraft в брандмауэре</button>
+              <div class="online-note">Нажмите кнопку один раз и подтвердите запрос администратора Windows — после этого входящие подключения друзей не будут блокироваться.</div>
+            </div>
+
+            <div class="online-card">
+              <div class="online-card-head">
+                <span class="online-card-title">1 · Открыть свой мир для сети</span>
+                <span class="online-tag ok">Быстро</span>
+              </div>
+              <ol class="online-steps">
+                <li>Запустите игру и зайдите в свой мир.</li>
+                <li>Нажмите <kbd>Esc</kbd> и выберите <b>«Открыть для сети»</b>.</li>
+                <li>Отправьте другу адрес, который появится ниже.</li>
+              </ol>
+              <div class="online-addr-row">
+                <div class="online-addr" id="onlineLanAddress">Мир ещё не открыт для сети</div>
+                <button class="online-btn online-btn-soft online-copy-btn" id="onlineLanCopyBtn" disabled>Копировать</button>
+              </div>
+              <div class="online-note">Подходит для любых сборок, включая Fabric и Forge с модами: друг должен запустить ту же версию и те же моды. Порт назначается случайно при каждом открытии мира — лаунчер находит его сам.</div>
+            </div>
+
+            <div class="online-card online-card-wide">
+              <div class="online-card-head">
+                <span class="online-card-title">2 · Локальный сервер в один клик</span>
+                <span class="online-tag idle" id="onlineServerTag">Остановлен</span>
+              </div>
+              <p class="online-sub">Сервер работает в фоне, даже когда вы не в игре. Версия из лаунчера: <b id="onlineServerVersion">—</b></p>
+              <div class="online-form-grid">
+                <label class="online-field"><span>Порт</span><input type="number" class="text-input" id="onlinePortInput" value="25565" min="1024" max="65535" /></label>
+                <label class="online-field"><span>Игроков</span><input type="number" class="text-input" id="onlineMaxPlayersInput" value="8" min="1" max="50" /></label>
+                <label class="online-field"><span>Память сервера, МБ</span><input type="number" class="text-input" id="onlineServerRamInput" value="4096" min="512" max="16384" step="512" /></label>
+                <label class="online-field online-field-wide"><span>Название (MOTD)</span><input type="text" class="text-input" id="onlineMotdInput" value="Mino Server" maxlength="59" /></label>
+              </div>
+              <div class="online-btn-row">
+                <button class="online-btn online-btn-primary" id="onlineServerStartBtn">▶ Запустить сервер</button>
+                <button class="online-btn online-btn-soft" id="onlineServerStopBtn" disabled>■ Остановить</button>
+                <button class="online-btn online-btn-soft" id="onlineServerJoinBtn" disabled>🎮 Зайти на свой сервер</button>
+                <button class="online-btn online-btn-soft" id="onlineServerFolderBtn">📁 Папка сервера</button>
+              </div>
+              <div class="online-addr-row">
+                <div class="online-addr" id="onlineServerAddress">Сервер остановлен</div>
+                <button class="online-btn online-btn-soft online-copy-btn" id="onlineServerCopyBtn" disabled>Копировать</button>
+              </div>
+              <div class="online-status-line idle" id="onlineServerStatus">Сервер остановлен</div>
+              <pre class="online-log" id="onlineServerLog">Лог сервера появится здесь после запуска.</pre>
+              <div class="online-note">Forge-сборка (например, 1.20.1-forge-47.4.32): лаунчер сам скачает и установит Forge-сервер, скопирует моды из .minecraft/mods, папки config и tacz. Другу нужны та же версия, тот же Forge и те же моды. Чистая ваниль поддерживается так же. Fabric-сборки и сборки с клиентскими модами (разные HUD, графика, например KROYS Field Kit) не могут работать на выделенном сервере — для них используйте способ 1: он работает с любыми модами.</div>
+            </div>
+
+            <div class="online-card online-card-wide">
+              <div class="online-card-head">
+                <span class="online-card-title">3 · Подключиться к другу</span>
+                <span class="online-tag ok">Присоединиться</span>
+              </div>
+              <div class="online-join-row">
+                <input type="text" class="text-input" id="onlineJoinAddr" placeholder="26.x.x.x:25565 — адрес, который прислал друг" autocomplete="off" spellcheck="false" />
+                <button class="online-btn online-btn-primary" id="onlineJoinBtn">🎮 Подключиться</button>
+              </div>
+              <label class="online-check"><input type="checkbox" id="onlineQuickPlayToggle" checked /> <span>Сразу заходить на сервер (Minecraft 1.20+), иначе сервер просто появится в списке серверов</span></label>
+              <div class="online-note" id="onlineJoinHint">Сервер автоматически добавится в список серверов Minecraft — туда всегда можно зайти вручную. Для версий 1.8.9 / 1.12.2 / 1.16.5 игра откроется в меню: «Сетевая игра» → «Сервер друга».</div>
+            </div>
+
+            <div class="online-card online-card-wide">
+              <div class="online-card-head">
+                <span class="online-card-title">Рабочий стол и папки</span>
+              </div>
+              <p class="online-sub">Mino можно запускать откуда угодно — с рабочего стола, флешки или любой папки. Ярлык всегда указывает на текущий файл лаунчера.</p>
+              <div class="online-btn-row">
+                <button class="online-btn online-btn-soft" id="onlineShortcutBtn">🔗 Создать ярлык «Mino» на рабочем столе</button>
+                <button class="online-btn online-btn-soft" id="onlineOpenMcFolderBtn">📂 Открыть папку Minecraft (.minecraft)</button>
+              </div>
+              <div class="online-note">Папка .minecraft хранится в %APPDATA% и не зависит от того, куда вы переместили Mino.exe — версии, моды, миры и сохранения остаются на месте.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Download / Status Bar -->
+      <footer class="download-bar">
+        <div class="dl-icon" id="dlIcon">⬇</div>
+        <div class="dl-info">
+          <div class="dl-top">
+            <span class="dl-title" id="dlTitle">Готов к запуску · 1.21.4</span>
+            <span class="dl-stats" id="dlStats">100% · Ожидание</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="dlProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="dl-controls">
+          <button class="round-btn" id="dlPauseBtn" title="Пауза / Продолжить">⏸</button>
+          <button class="round-btn" id="dlCancelBtn" title="Отменить">✕</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>✎ Изменить профиль</h3>
+        <button class="win-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Никнейм</label>
+        <input type="text" class="text-input" id="modalNameInput" value="Hevik" />
+        <label>Любимая версия</label>
+        <select class="text-input" id="modalVersionSelect">
+          <option value="1.21.4">1.21.4</option>
+          <option value="1.20.1">1.20.1</option>
+          <option value="1.16.5">1.16.5</option>
+          <option value="1.12.2">1.12.2</option>
+          <option value="1.8.9">1.8.9</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline-sm" id="importLegacyModalBtn" style="width:auto; padding:0 12px;">📥 Из Legacy</button>
+        <button class="btn-outline-sm" id="cancelModalBtn" style="width:auto; padding:0 12px;">Отмена</button>
+        <button class="btn-play" id="saveModalBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Run Personal Profile Modal -->
+  <div class="modal-backdrop" id="welcomeModal">
+    <div class="modal-box" style="width: 420px;">
+      <div class="modal-head">
+        <h3>✨ Добро пожаловать в Mino!</h3>
+      </div>
+      <div class="modal-body">
+        <p class="muted-small" style="margin-bottom:6px;">Создай свой личный профиль — он сохранится на твоём ПК и будет использоваться при запуске.</p>
+        <label>Твой никнейм в игре</label>
+        <input type="text" class="text-input" id="welcomeNameInput" placeholder="Введи никнейм..." value="Hevik" />
+        <label>Основная версия</label>
+        <select class="text-input" id="welcomeVersionSelect">
+          <option value="1.21.4">1.21.4</option>
+          <option value="1.20.1">1.20.1</option>
+          <option value="1.16.5">1.16.5</option>
+          <option value="1.12.2">1.12.2</option>
+          <option value="1.8.9">1.8.9</option>
+        </select>
+        <label>Тип аккаунта</label>
+        <select class="text-input" id="welcomeAccountSelect">
+          <option value="offline">Локальный (Offline)</option>
+          <option value="microsoft">Microsoft Account (Лицензия)</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-play" id="createProfileBtn" style="width:100%;">Создать профиль и продолжить →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive First-Run Onboarding Tour -->
+  <div class="tour-overlay" id="tourOverlay">
+    <div class="tour-spotlight" id="tourSpotlight"></div>
+    <div class="tour-tooltip" id="tourTooltip">
+      <div class="tour-step-badge" id="tourStepBadge">Шаг 1 из 5</div>
+      <h4 id="tourTitle">Навигация лаунчера</h4>
+      <p id="tourDesc">Описание</p>
+      <div class="tour-actions">
+        <button class="btn-outline-sm" id="tourSkipBtn" style="width:auto;">Пропустить</button>
+        <button class="btn-card" id="tourNextBtn">Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Dependency Advisor Modal -->
+  <div class="modal-backdrop" id="depsModal">
+    <div class="modal-box" style="width: 450px;">
+      <div class="modal-head">
+        <h3 id="depsModalTitle">🧩 Что нужно для работы</h3>
+        <button class="win-btn" id="closeDepsModalBtn">✕</button>
+      </div>
+      <div class="modal-body" id="depsModalBody"></div>
+      <div class="modal-foot" id="depsModalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Forge install modal -->
+  <div class="modal-backdrop" id="forgeModal">
+    <div class="modal-box" style="width: 470px;">
+      <div class="modal-head">
+        <h3 id="forgeModalTitle">🔨 Установка Forge</h3>
+        <button class="win-btn" id="closeForgeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-small" style="line-height:1.45;">
+          Forge скачивается и устанавливается официальным установщиком в папку <strong>.minecraft</strong>.
+          После установки появится готовый профиль вида <strong>26.3-forge-66.1.13</strong> — его можно выбрать и запустить.
+        </p>
+        <label class="muted-small" for="forgeVersionSelect" style="display:block; margin-top:10px;">Версия Minecraft:</label>
+        <select id="forgeVersionSelect" class="search-input" style="width:100%; margin-top:6px; padding:10px 12px; cursor:pointer;"></select>
+        <div id="forgeStatusText" class="muted-small" style="margin-top:10px; line-height:1.4;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline-sm" id="forgeCancelBtn" style="width:auto; padding:0 14px;">Закрыть</button>
+        <button class="btn-play" id="forgeInstallBtn">🔨 Установить Forge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
