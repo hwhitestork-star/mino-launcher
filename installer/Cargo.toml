@@ -1,0 +1,30 @@
+[package]
+name = "mino-setup"
+version = "1.0.0"
+description = "Mino Minecraft Launcher installer"
+authors = ["Hevik"]
+edition = "2021"
+
+[[bin]]
+name = "mino-setup"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+zip = "2.2"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+rfd = "0.15"
+zip = "2.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Same WebView2 static-loader patch as the launcher, so the installer is a single exe.
+[patch.crates-io]
+webview2-com-sys = { path = "../vendor/webview2-com-sys" }

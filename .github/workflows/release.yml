@@ -24,7 +24,9 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: |
+            . -> target
+            installer -> installer/target
 
       - name: Check tag matches Cargo.toml version
         shell: pwsh
@@ -75,6 +77,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Manifest signature does not match the public key embedded in Mino.exe" }
           Get-Content "dist/latest.json" -Encoding UTF8
 
+      - name: Build custom installer (MinoSetup.exe)
+        shell: pwsh
+        env:
+          MINO_APP_EXE: ${{ github.workspace }}\target\release\mino-launcher.exe
+        run: |
+          $ErrorActionPreference = "Stop"
+          cargo build --release --locked --manifest-path installer/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
+          $setup = "installer/target/release/mino-setup.exe"
+          if (-not (Test-Path $setup)) { throw "Installer output $setup not found" }
+          Copy-Item $setup "dist/MinoSetup.exe" -Force
+          $f = Get-Item "dist/MinoSetup.exe"
+          Write-Host "Installer ready: $($f.Length) bytes"
+
       - name: Create GitHub Release
         shell: pwsh
         env:
@@ -82,5 +98,5 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $tag = "${{ github.ref_name }}"
-          gh release create $tag "dist/Mino.exe" "dist/latest.json" --title "Mino $tag" --notes-file "RELEASE_NOTES.md" --latest
+          gh release create $tag "dist/Mino.exe" "dist/MinoSetup.exe" "dist/latest.json" --title "Mino $tag" --notes-file "RELEASE_NOTES.md" --latest
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

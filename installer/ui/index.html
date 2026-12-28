@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Установка Mino</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="window">
+    <!-- Custom title bar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-brand" data-tauri-drag-region>
+        <svg class="titlebar-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" fill="url(#tbGrad)" stroke="#C4B5FD" stroke-width="1.4"/>
+          <path d="M20 3L35 11.5L20 20L5 11.5L20 3Z" fill="#A855F7" fill-opacity="0.7"/>
+          <path d="M20 20V37L35 28.5V11.5L20 20Z" fill="#5B21B6" fill-opacity="0.85"/>
+          <defs>
+            <linearGradient id="tbGrad" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#9333EA"/>
+              <stop offset="1" stop-color="#4C1D95"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="titlebar-title" id="titlebarTitle" data-tauri-drag-region>Установка Mino</span>
+      </div>
+      <div class="titlebar-actions">
+        <button class="win-btn" id="winMin" type="button" title="Свернуть" aria-label="Свернуть">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button class="win-btn win-btn-close" id="winClose" type="button" title="Закрыть" aria-label="Закрыть">
+          <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ===================== INSTALL ===================== -->
+      <section class="screen" id="screenInstall" hidden>
+        <div class="hero">
+          <div class="hero-logo">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" fill="url(#heroGrad)" stroke="#E9D5FF" stroke-width="1.5"/>
+              <path d="M20 3L35 11.5L20 20L5 11.5L20 3Z" fill="#C084FC" fill-opacity="0.75"/>
+              <path d="M20 20V37L35 28.5V11.5L20 20Z" fill="#5B21B6" fill-opacity="0.9"/>
+              <path d="M13 15.5L20 19.5L27 15.5" stroke="#F5F3FF" stroke-width="2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="heroGrad" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A855F7"/>
+                  <stop offset="1" stop-color="#4C1D95"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="hero-text">
+            <h1 id="installTitle">Установка Mino</h1>
+            <p class="hero-sub">Minecraft Launcher <span class="dot">·</span> версия <strong id="installVersion">v—</strong></p>
+          </div>
+          <div class="pill pill-installed" id="installedPill" hidden></div>
+        </div>
+
+        <div class="field-block">
+          <label class="field-label" for="installDir">Папка установки</label>
+          <div class="path-row">
+            <input type="text" id="installDir" class="path-input" spellcheck="false" autocomplete="off" />
+            <button type="button" class="btn btn-ghost" id="browseBtn">Обзор…</button>
+          </div>
+          <p class="hint">Файлы займут около 14 МБ. Профиль, миры и настройки хранятся в <code>%APPDATA%</code> и при переустановке не затрагиваются.</p>
+        </div>
+
+        <div class="options-card">
+          <label class="check">
+            <input type="checkbox" id="optDesktop" checked />
+            <span class="box"></span>
+            <span class="txt"><span class="t">Ярлык на рабочем столе</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="optStartMenu" checked />
+            <span class="box"></span>
+            <span class="txt"><span class="t">Ярлык в меню «Пуск»</span></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="optDefender" checked />
+            <span class="box"></span>
+            <span class="txt">
+              <span class="t">Добавить исключение в Защитник Windows</span>
+              <span class="s">Защищает Mino от ложного удаления антивирусом · потребуется подтверждение администратора</span>
+            </span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="optLaunch" checked />
+            <span class="box"></span>
+            <span class="txt"><span class="t">Запустить Mino после установки</span></span>
+          </label>
+        </div>
+
+        <div class="alert alert-error" id="installError" hidden></div>
+
+        <div class="footer">
+          <span class="footer-note">Установка для текущего пользователя</span>
+          <button type="button" class="btn btn-primary btn-lg" id="installBtn">Установить</button>
+        </div>
+      </section>
+
+      <!-- ===================== INSTALL PROGRESS ===================== -->
+      <section class="screen screen-center" id="screenProgress" hidden>
+        <div class="progress-head">
+          <div class="progress-title" id="progressTitle">Установка Mino…</div>
+          <div class="progress-percent" id="progressPercent">0%</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="progress-note" id="progressNote">Не закрывайте окно установки.</p>
+        <div class="steps" id="stepsList"></div>
+      </section>
+
+      <!-- ===================== INSTALL DONE ===================== -->
+      <section class="screen screen-center" id="screenDone" hidden>
+        <div class="done-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" fill="rgba(34,197,94,0.12)" stroke="#22c55e" stroke-width="2"/>
+            <path d="M15 24.5l6.2 6L33.5 18" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="done-title" id="doneTitle">Mino установлен!</h2>
+        <p class="done-sub" id="doneSub"></p>
+        <div class="alert alert-warn" id="doneWarnings" hidden></div>
+        <div class="done-actions">
+          <button type="button" class="btn btn-ghost btn-lg" id="launchBtn" hidden>Запустить Mino</button>
+          <button type="button" class="btn btn-primary btn-lg" id="doneBtn">Готово</button>
+        </div>
+      </section>
+
+      <!-- ===================== UNINSTALL ===================== -->
+      <section class="screen" id="screenUninstall" hidden>
+        <div class="hero">
+          <div class="hero-logo">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" fill="url(#heroGrad2)" stroke="#E9D5FF" stroke-width="1.5"/>
+              <path d="M20 3L35 11.5L20 20L5 11.5L20 3Z" fill="#C084FC" fill-opacity="0.75"/>
+              <path d="M20 20V37L35 28.5V11.5L20 20Z" fill="#5B21B6" fill-opacity="0.9"/>
+              <defs>
+                <linearGradient id="heroGrad2" x1="5" y1="3" x2="35" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A855F7"/>
+                  <stop offset="1" stop-color="#4C1D95"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="hero-text">
+            <h1>Удаление Mino</h1>
+            <p class="hero-sub">Версия <strong id="uninstallVersion">v—</strong> <span class="dot">·</span> <span id="uninstallDir" class="mono"></span></p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card info-remove">
+            <div class="info-title">Будет удалено</div>
+            <ul>
+              <li>Файлы программы и деинсталлятор</li>
+              <li>Ярлыки на рабочем столе и в меню «Пуск»</li>
+              <li>Запись в списке установленных приложений</li>
+            </ul>
+          </div>
+          <div class="info-card info-keep">
+            <div class="info-title">Останется на месте</div>
+            <ul>
+              <li>Профиль, настройки и выбранная сборка</li>
+              <li>Миры, моды, ресурспаки и скины</li>
+              <li>Папка <code>.minecraft</code> и скачанные версии Java</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="options-card">
+          <label class="check check-danger">
+            <input type="checkbox" id="optRemoveData" />
+            <span class="box"></span>
+            <span class="txt">
+              <span class="t">Также удалить мои данные</span>
+              <span class="s">Профиль, настройки, миры, моды, <code>%APPDATA%\MinoLauncher</code> и <code>%APPDATA%\.minecraft</code> — безвозвратно</span>
+            </span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="optRemoveExcl" checked />
+            <span class="box"></span>
+            <span class="txt">
+              <span class="t">Удалить исключения Защитника Windows</span>
+              <span class="s">Потребуется подтверждение администратора</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="alert alert-error" id="uninstallError" hidden></div>
+
+        <div class="footer">
+          <span class="footer-note" id="uninstallNote"></span>
+          <div class="footer-actions">
+            <button type="button" class="btn btn-ghost btn-lg" id="uninstallCancel">Отмена</button>
+            <button type="button" class="btn btn-danger btn-lg" id="uninstallBtn">Удалить Mino</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== UNINSTALL PROGRESS ===================== -->
+      <section class="screen screen-center" id="screenUninstallProgress" hidden>
+        <div class="spinner"></div>
+        <h2 class="done-title">Удаление Mino…</h2>
+        <p class="done-sub" id="uninstallProgressText">Удаляем файлы, ярлыки и записи реестра.</p>
+        <p class="progress-note" id="uninstallUacNote" hidden>Если появится окно контроля учётных записей — нажмите «Да».</p>
+      </section>
+
+      <!-- ===================== NOT INSTALLED ===================== -->
+      <section class="screen screen-center" id="screenMissing" hidden>
+        <div class="done-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M24 14v12M24 32.5v.5" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="done-title">Mino не найден</h2>
+        <p class="done-sub">Похоже, лаунчер уже удалён с этого компьютера.</p>
+        <div class="done-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="missingClose">Закрыть</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Confirm modal for destructive uninstall -->
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 class="modal-title">Удалить Mino вместе с данными?</h3>
+        <p class="modal-text">Будут <strong>безвозвратно</strong> удалены профиль, настройки, миры, моды, папки <code>MinoLauncher</code> и <code>.minecraft</code>. Восстановить их будет нельзя.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="confirmCancel">Отмена</button>
+          <button type="button" class="btn btn-danger" id="confirmOk">Да, удалить всё</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 # Build output
 /target/
+/installer/target/
 /dist/
 
 # Local logs / artifacts
