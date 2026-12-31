@@ -345,6 +345,39 @@ fn sync_dir_tree(src: &Path, dst: &Path, depth: usize, copied: &mut usize) {
     }
 }
 
+const LAN_OFFLINE_MOD_FILENAME: &str = "mino-lan-offline-1.20.1.jar";
+const LAN_OFFLINE_MOD_BYTES: &[u8] =
+    include_bytes!("../companion/lan-offline/mino-lan-offline-1.20.1-1.0.0.jar");
+
+/// Ensure the Forge 1.20.1 companion mod that switches the singleplayer/LAN
+/// integrated server to offline mode is present before launching. For other
+/// versions the managed file is removed so it can never break another loader
+/// or Minecraft version.
+pub fn ensure_lan_offline_mod(mc_dir: &Path, version_id: &str) {
+    let mods_dir = mc_dir.join("mods");
+    let path = mods_dir.join(LAN_OFFLINE_MOD_FILENAME);
+    let lname = version_id.to_lowercase();
+    let supported = lname.contains("forge") && lname.contains("1.20.1");
+    if !supported {
+        let _ = fs::remove_file(&path);
+        return;
+    }
+    let fresh = fs::read(&path)
+        .map(|bytes| bytes.as_slice() == LAN_OFFLINE_MOD_BYTES)
+        .unwrap_or(false);
+    if fresh {
+        return;
+    }
+    let _ = fs::create_dir_all(&mods_dir);
+    let tmp = mods_dir.join("mino-lan-offline-1.20.1.jar.tmp");
+    if fs::write(&tmp, LAN_OFFLINE_MOD_BYTES).is_ok() {
+        let _ = fs::rename(&tmp, &path).or_else(|_| {
+            let _ = fs::remove_file(&path);
+            fs::rename(&tmp, &path)
+        });
+    }
+}
+
 fn sync_server_mods(mc_dir: &Path, server_dir: &Path, shared: &Arc<ServerShared>) {
     let src_mods = mc_dir.join("mods");
     let dst_mods = server_dir.join("mods");
@@ -355,7 +388,18 @@ fn sync_server_mods(mc_dir: &Path, server_dir: &Path, shared: &Arc<ServerShared>
         "customskinloader",
         "diorama",
         "player-animation-lib",
+        LAN_OFFLINE_MOD_FILENAME,
     ];
+    // The LAN offline-mode companion is only for the integrated server; a
+    // dedicated server uses online-mode=false from server.properties directly.
+    if let Ok(rd) = fs::read_dir(&dst_mods) {
+        for entry in rd.flatten() {
+            let name = entry.file_name().to_string_lossy().to_lowercase();
+            if name.starts_with("mino-lan-offline") && name.ends_with(".jar") {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
     let mut copied = 0usize;
     if let Ok(rd) = fs::read_dir(&src_mods) {
         for entry in rd.flatten() {
@@ -1470,6 +1514,24 @@ mod tests {
         let bytes = build_servers_dat(&entries);
         let parsed = parse_servers_dat(&bytes).unwrap();
         assert_eq!(parsed, entries);
+    }
+
+    #[test]
+    fn lan_offline_mod_is_installed_only_for_forge_1201() {
+        let dir = std::env::temp_dir().join("mino-lan-mod-test");
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::create_dir_all(&dir);
+        ensure_lan_offline_mod(&dir, "1.20.1-forge-47.4.32");
+        let path = dir.join("mods").join(LAN_OFFLINE_MOD_FILENAME);
+        assert_eq!(fs::read(&path).unwrap(), LAN_OFFLINE_MOD_BYTES);
+        let mut other = dir.clone();
+        other.push("other");
+        let _ = fs::create_dir_all(other.join("mods"));
+        ensure_lan_offline_mod(&other, "1.21.1-forge-52.0.0");
+        assert!(!other.join("mods").join(LAN_OFFLINE_MOD_FILENAME).exists());
+        ensure_lan_offline_mod(&dir, "fabric-1.20.1");
+        assert!(!path.exists());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -567,6 +567,12 @@ pub async fn download_and_launch_minecraft(
         None
     };
 
+    // Forge 1.20.1 worlds opened via "Open to LAN" use Mojang authentication by
+    // default, which rejects offline Mino accounts with "Invalid session".
+    // Install the bundled companion mod that disables authentication for the
+    // integrated server only (see online.rs / companion/lan-offline).
+    crate::online::ensure_lan_offline_mod(&mc_dir, &version_id);
+
     let jar_version_id = top_json
         .inherits_from
         .clone()

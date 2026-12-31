@@ -2,6 +2,7 @@
 /target/
 /installer/target/
 /dist/
+/companion/lan-offline/build/
 
 # Local logs / artifacts
 *.log

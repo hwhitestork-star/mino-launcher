@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/hwhitestork-star/mino-launcher/issues"
+
+[[mods]]
+modId="minolanoffline"
+version="1.0.0"
+displayName="Mino LAN Offline"
+displayTest="IGNORE_ALL_VERSION"
+description='''Mino companion for Forge 1.20.1: lets friends with offline Mino accounts join a singleplayer world opened via Open to LAN. Dedicated servers are not affected.'''
+
+[[dependencies.minolanoffline]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.minolanoffline]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
